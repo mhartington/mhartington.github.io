@@ -1,8 +1,9 @@
 ---
-title: "My AI setup for Angular development"
-date: 2026-12-15T13:51:49.275Z
-thumbnail: ""
+title: My AI setup for Angular development
+date: '2026-12-15T13:51:49.275Z'
+thumbnail: ''
 draft: false
+atUri: at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n4qbm3tmze2e
 ---
 
 There's no shortage of "how I use AI to code" posts right now, but most of the ones I've read have React or Next.js in mind. If you've ever asked an agent to "add a component" to a modern Angular app and gotten back an `NgModule`, `*ngIf`, and a constructor full of injected services, you know the defaults aren't great for us.

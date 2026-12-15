@@ -125,6 +125,12 @@
       "atUri": "at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3mpgyk44had2u",
       "lastPublished": "2026-06-29T19:22:10.686Z",
       "slug": "welcome"
+    },
+    "content/post/angular-ai-setup/index.md": {
+      "contentHash": "e3d0324a236c4fa0760c3abde18ddcf5f8d988ccd8c337cc3059cecb2d8c6119",
+      "atUri": "at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n4qbm3tmze2e",
+      "lastPublished": "2026-12-15T20:20:36.112Z",
+      "slug": "angular-ai-setup"
     }
   },
   "publication": {
