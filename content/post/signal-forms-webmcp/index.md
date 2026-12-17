@@ -1,6 +1,6 @@
 ---
 title: "Forms that AI agents can fill out: Signal Forms and WebMCP"
-date: 2026-12-15T13:51:49.275Z
+date: 2026-12-17T13:51:49.275Z
 thumbnail: ""
 draft: true
 ---
@@ -11,7 +11,7 @@ So let's look at the part of Angular's WebMCP support that I think is the most i
 
 The forms you already have become the agent's API.
 
-> **Heads up:** This is experimental, just like the WebMCP APIs from part one. Signal Forms themselves became stable in v22, but the WebMCP integration is still `provideExperimental...`. Written against Angular 22.3.
+> **Heads up:** This is experimental, just like the WebMCP APIs from part one. Signal Forms themselves became stable in v22, but the WebMCP integration is still `provideExperimental...`.
 
 ## Why forms?
 
@@ -23,7 +23,7 @@ Forms are where agents struggle the most today. Think about what an agent has to
 4. Click submit.
 5. Take a screenshot to figure out if anything turned red, and why.
 
-Every one of those steps can fail. But all the information the agent needs is already in your code: the shape of the data, which fields are required, what counts as valid, and what to do on submit. Signal Forms keep all of that in one place, which makes it easy for Angular to hand it to an agent.
+All of those steps can fail. But all the information the agent needs is already in your code: the shape of the data, which fields are required, what counts as valid, and what to do on submit. Signal Forms keep all of that in one place, which makes it easy for Angular to hand it to an agent.
 
 ## Turning it on
 
@@ -41,59 +41,92 @@ export const appConfig: ApplicationConfig = {
 
 Second, opt in specific forms with the `experimentalWebMcpTool` option. Nothing gets exposed unless you ask for it, which is the right default.
 
-Here's the shipping address step from the store demo:
+Here's the checkout page from the store demo. It's a single form with the shipping address, and submitting it places the order:
 
 ```ts
-// shipping-form.ts
+// checkout.component.ts
 import { Component, inject, signal } from '@angular/core';
-import { form, required, pattern, FormField } from '@angular/forms/signals';
-import { CheckoutService } from './checkout.service';
+import { form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
+import { QueryState } from '../../services/state.service';
+import { checkout, type ShippingAddress } from '../../utils/api';
 
 @Component({
-  selector: 'app-shipping-form',
-  imports: [FormField],
-  templateUrl: './shipping-form.html',
+  selector: 'app-checkout',
+  templateUrl: './checkout.component.html',
+  imports: [FormRoot, FormField],
 })
-export class ShippingForm {
-  private readonly checkout = inject(CheckoutService);
+export class CheckoutComponent {
+  private readonly queryState = inject(QueryState);
+  private readonly router = inject(Router);
+  private readonly snackbar = inject(MatSnackBar);
 
-  private readonly model = signal({
-    fullName: '',
+  private readonly shippingAddress = signal<ShippingAddress>({
     street: '',
     city: '',
     state: '',
+    country: '',
     zip: '',
-    giftWrap: false,
   });
 
-  readonly shippingForm = form(
-    this.model,
-    (f) => {
-      required(f.fullName, { message: 'Full name is required.' });
-      required(f.street, { message: 'Street address is required.' });
-      required(f.city, { message: 'City is required.' });
-      required(f.state, { message: 'State is required.' });
-      required(f.zip, { message: 'ZIP code is required.' });
-      pattern(f.zip, /^\d{5}$/, { message: 'ZIP code must be 5 digits.' });
+  protected readonly checkoutForm = form(
+    this.shippingAddress,
+    (address) => {
+      required(address.street, { message: 'Street address is required.' });
+      required(address.city, { message: 'City is required.' });
+      required(address.state, { message: 'State is required.' });
+      required(address.country, { message: 'Country is required.' });
+      required(address.zip, { message: 'ZIP code is required.' });
+      pattern(address.zip, /^\d{5}$/, { message: 'ZIP code must be 5 digits.' });
     },
     {
       experimentalWebMcpTool: {
-        name: 'setShippingAddress',
-        description: 'Sets the shipping address for the current order.',
+        name: 'placeOrder',
+        description:
+          'Places an order for everything in the cart, shipped to the given address, and charges the saved credit card.',
+        annotations: { consequentialHint: true },
       },
-      submission: {
-        action: async (form) => {
-          await this.checkout.saveShipping(form().value());
-        },
-      },
+      submission: { action: () => this.placeOrder() },
     },
   );
+
+  private async placeOrder() {
+    try {
+      await checkout(this.shippingAddress());
+    } catch {
+      this.snackbar.open('Failed to place order. Please try again.');
+      // Returning an error (instead of only showing a snackbar) is what lets the agent know it failed.
+      return { kind: 'serverError', message: "Couldn't place the order. Please try again." };
+    }
+
+    this.queryState.invalidateQuery('cartData');
+    await this.router.navigate(['/']);
+    return undefined;
+  }
 }
 ```
 
-<!-- TODO: show shipping-form.html with the [formField] bindings -->
+The template doesn't change at all. It's the same form the user fills out, with `[formRoot]` on the `<form>` and a `[formField]` on each input:
 
-That's all it takes. There's no hand-written schema and no `execute` function.
+```html
+<!-- checkout.component.html (trimmed) -->
+<form [formRoot]="checkoutForm">
+  <label for="street">Street Address</label>
+  <input id="street" type="text" [formField]="checkoutForm.street" />
+
+  <label for="city">City</label>
+  <input id="city" type="text" [formField]="checkoutForm.city" />
+
+  <!-- state, country, and zip follow the same pattern -->
+
+  <button type="submit" [disabled]="checkoutForm().invalid() || checkoutForm().submitting()">
+    {{ checkoutForm().submitting() ? 'Processing...' : 'Place Order' }}
+  </button>
+</form>
+```
+
+Compared to the version without WebMCP, the only changes are the `experimentalWebMcpTool` option, better validation messages, and returning an error from `placeOrder()`. There's no hand-written schema and no `execute` function.
 
 ## What the agent sees
 
@@ -103,14 +136,13 @@ Angular looks at the model's initial value and the validators and registers a to
 {
   "type": "object",
   "properties": {
-    "fullName": { "type": "string" },
     "street": { "type": "string" },
     "city": { "type": "string" },
     "state": { "type": "string" },
-    "zip": { "type": "string" },
-    "giftWrap": { "type": "boolean" }
+    "country": { "type": "string" },
+    "zip": { "type": "string" }
   },
-  "required": ["fullName", "street", "city", "state", "zip"],
+  "required": ["street", "city", "state", "country", "zip"],
   "additionalProperties": false
 }
 ```
@@ -123,13 +155,13 @@ Nested objects and arrays work too. A `lineItems: [{ sku: '', qty: 1 }]` field b
 
 ## What happens when the agent calls it
 
-When the agent calls `setShippingAddress`, Angular:
+When the agent calls `placeOrder`, Angular:
 
 1. Sets the form's value to the agent's arguments.
 2. Calls `submit()` on the form, which runs validation and then your `submission.action`.
 3. Returns `{ success: true }`, or `{ success: false, errors: [...] }` with each error formatted as `fieldPath: message`.
 
-So if the agent sends a ZIP code like `"1234"`, it gets this back:
+Calling the tool doesn't go through the submit button. So even though the button is disabled while the form is invalid, the agent can still submit an invalid form, and gets the validation errors back. If it sends a ZIP code like `"1234"`, it gets this:
 
 ```json
 {
@@ -140,7 +172,18 @@ So if the agent sends a ZIP code like `"1234"`, it gets this back:
 
 The agent can read that, fix the ZIP code, and call the tool again. You get that retry loop for free.
 
-**Your validation messages are now prompts.** A message like "Invalid" isn't much use to a person, and it's even less use to an agent. "ZIP code must be 5 digits" tells both of them exactly what to fix. If you've been putting off writing good error messages, now you have a reason to do it.
+**Your validation messages are now prompts.** The demo's checkout originally used bare `required()` calls. That's fine for a person, who can see which field turned red, but an agent only gets the text. "ZIP code must be 5 digits" tells both of them exactly what to fix. If you've been putting off writing good error messages, now you have a reason to do it.
+
+The same goes for errors after validation passes. My first version of `placeOrder()` caught a failed checkout and just showed a snackbar. A person sees the snackbar, but the agent would have been told `{ success: true }`, because the action didn't return anything. Keeping the snackbar for the user and also returning the error gives the agent this:
+
+```json
+{
+  "success": false,
+  "errors": ["Couldn't place the order. Please try again."]
+}
+```
+
+The error isn't attached to a field, so there's no `fieldPath:` prefix, just the message. And when the order goes through, the page navigates away, the component is destroyed, and the `placeOrder` tool goes away with it.
 
 The form's values are also updated as it runs, so the user sees the agent's input fill in the actual form fields on the page. That's a big deal for trust. The agent isn't doing something invisible in the background. It's filling out the same form the user would.
 
@@ -151,17 +194,11 @@ Angular sets two of the WebMCP annotations for you on form tools, and the reason
 - **`readOnlyHint: false`, always.** A form changes the page by definition. If it didn't, how would a user interact with it? So Angular never marks a form tool as read-only.
 - **`untrustedContentHint: false`, always.** The only content a form tool returns is Angular's success/error structure and *your* validation messages, which you control.
 
-The one annotation Angular *doesn't* guess is `consequentialHint`, because only you know whether a form saves a draft or charges a credit card. For something like the final "place order" form, set it.
+The one annotation Angular *doesn't* guess is `consequentialHint`, because only you know whether a form saves a draft or charges a credit card. The checkout form places a real order, so it sets `consequentialHint: true`. A form that only saves a draft or updates a filter wouldn't.
 
-```ts
-experimentalWebMcpTool: {
-  name: 'placeOrder',
-  description: 'Places the order and charges the saved payment method.',
-  annotations: { consequentialHint: true },
-},
-```
+The [WebMCP spec](https://webmachinelearning.github.io/webmcp/#dom-toolannotations-consequentialhint) describes a consequential tool as one whose actions are "significant, real-world, or non-reversible, e.g., booking a flight or transferring money." The point of the hint is that agents "can selectively enforce mandatory user confirmation prompts before executing high-stakes tools." So for the checkout form, the agent can stop and ask the user before it actually places the order.
 
-<!-- TODO: link to the Chrome WebMCP discussion on consequentialHint semantics and how agents are expected to treat it (e.g. ask the user to confirm) -->
+Note the word "can." The hint doesn't force a confirmation prompt; that's up to the agent. And since a malicious site could just leave the hint off, agents can't rely on it alone. It's still worth setting honestly. It's the one signal you have to tell the agent "make sure the user really wants this."
 
 ## Things to watch out for
 
@@ -184,8 +221,6 @@ Tool names have to be unique, and a form registers its tool when the component i
 
 ## Wrapping up
 
-<!-- TODO: GIF of an agent filling the shipping form, getting the ZIP error, and retrying -->
+![Signal Forms with WebMCP](./imgs/demo.gif)
 
-What sells me on this is how little new code it needs. I didn't write a schema, a tool function, or any glue code. I wrote a normal Signal Form with decent validation messages, added five lines of config, and an agent can now use it reliably. Any work you put into making the form better for people, like clearer errors and stricter validation, also makes it better for the agent.
-
-If you have Signal Forms in your app already, try turning this on for one simple form and point an agent at it. Just remember this is all still experimental, so expect the API to change.
+This does feel like one of those low effort/big wins that any app can have. No additional schema or tool function. Just a form, decent validation messages, and a small bit of config. Your agent can not use your form reliably without making the experience worse or humans.
