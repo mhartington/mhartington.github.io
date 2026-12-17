@@ -1,8 +1,9 @@
 ---
-title: "Turning your Angular app into an AI tool with WebMCP"
-date: 2026-12-17T13:51:49.275Z
-thumbnail: ""
+title: Turning your Angular app into an AI tool with WebMCP
+date: '2026-12-17T13:51:49.275Z'
+thumbnail: ''
 draft: false
+atUri: at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n4vdhdku3a2o
 ---
 
 Right now, when a browser agent wants to do something on a website, it mostly does what we do: it looks at the page, finds a button, clicks it, waits, takes another screenshot, and hopes the layout didn't shift. It works, kind of. But it's slow, it's brittle, and it breaks the second someone redesigns the checkout flow.

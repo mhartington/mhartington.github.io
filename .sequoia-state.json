@@ -131,6 +131,12 @@
       "atUri": "at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n4qbm3tmze2e",
       "lastPublished": "2026-12-15T20:20:36.112Z",
       "slug": "angular-ai-setup"
+    },
+    "content/post/angular-webmcp/index.md": {
+      "contentHash": "af638a6fb6611a5289c364793d6d2313d65b4d9bb25f3c52e6a0d0843e7c1647",
+      "atUri": "at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n4vdhdku3a2o",
+      "lastPublished": "2026-12-17T20:37:02.631Z",
+      "slug": "angular-webmcp"
     }
   },
   "publication": {
