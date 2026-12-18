@@ -124,11 +124,10 @@ p {
   outline-offset: 4px;
 }
 
-html.has-image-lightbox {
+html:has(dialog.p-image-lightbox[open]) {
   overflow: hidden;
   overscroll-behavior: none;
   scrollbar-gutter: stable;
-  padding-inline-end: var(--lightbox-gutter, 0);
 }
 
 dialog.p-image-lightbox,
@@ -143,9 +142,10 @@ button.p-image-lightbox__close {
 
 dialog.p-image-lightbox {
   position: fixed;
+  inset: 0;
   top: 0;
   left: 0;
-  inset: 0;
+  cursor: zoom-out;
   display: none;
   place-items: center;
   width: 100%;
@@ -155,7 +155,7 @@ dialog.p-image-lightbox {
   max-height: none;
   padding: 1.5rem;
   overflow: hidden;
-  overscroll-behavior: contain;
+  overflow: clip;
   touch-action: pinch-zoom;
   border: none;
   border-radius: 0;
@@ -164,44 +164,36 @@ dialog.p-image-lightbox {
 
 dialog.p-image-lightbox[open] {
   display: grid;
-}
-
-dialog.p-image-lightbox[role="dialog"] {
-  z-index: 1000;
-  transition: background-color 360ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-dialog.p-image-lightbox[role="dialog"].is-open {
-  background-color: rgba(0, 0, 0, 0.88);
-}
-
-dialog.p-image-lightbox[role="dialog"].is-scroll-close {
-  transition: background-color 180ms ease-out;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
 dialog.p-image-lightbox::backdrop {
-  background: rgb(0 0 0 / 88%);
-  opacity: 0;
-  transition: opacity 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: transparent;
 }
 
-dialog.p-image-lightbox.is-open::backdrop {
+dialog.p-image-lightbox::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(0, 0, 0, 0.88);
+  opacity: 0;
+  transition: opacity 360ms ease-out;
+}
+
+dialog.p-image-lightbox.is-open::before {
   opacity: 1;
 }
 
-dialog.p-image-lightbox.is-scroll-close::backdrop {
-  transition: opacity 180ms ease-out;
-}
-
 .p-image-lightbox__image {
+  will-change: transform;
   display: block;
-  width: auto;
   height: auto;
-  max-width: calc(100vw - 3rem);
-  max-height: calc(100vh - 3rem);
-  max-height: calc(100dvh - 3rem);
+  max-width: 90%;
+  max-height: 90vh;
+  max-height: 90dvh;
   object-fit: contain;
-  transform-origin: top left;
+  transform-origin: center;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -246,7 +238,6 @@ dialog.p-image-lightbox.is-scroll-close::backdrop {
 
 @media (max-width: 640px), (pointer: coarse) {
   dialog.p-image-lightbox {
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     padding: 0;
     padding: env(safe-area-inset-top) env(safe-area-inset-right)
       env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -271,26 +262,14 @@ dialog.p-image-lightbox.is-scroll-close::backdrop {
   outline-offset: 4px;
 }
 
-.p-article__body .is-keyboard-focused:focus,
-.p-image-lightbox__close.is-keyboard-focused:focus {
-  outline: 3px solid currentColor;
-  outline-offset: 4px;
-}
-
-.p-article__body .is-pointer-focused:focus,
-.p-image-lightbox__close.is-pointer-focused:focus {
+html[data-input="pointer"] .p-article__body :focus,
+html[data-input="pointer"] .p-image-lightbox__close:focus {
   outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .p-image-lightbox__close,
-  dialog.p-image-lightbox[role="dialog"],
-  dialog.p-image-lightbox[role="dialog"].is-scroll-close {
-    transition: none;
-  }
-
-  dialog.p-image-lightbox::backdrop,
-  dialog.p-image-lightbox.is-scroll-close::backdrop {
+  dialog.p-image-lightbox::before {
     transition: none;
   }
 }
