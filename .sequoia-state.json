@@ -137,6 +137,12 @@
       "atUri": "at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n4vdhdku3a2o",
       "lastPublished": "2026-12-17T20:37:02.631Z",
       "slug": "angular-webmcp"
+    },
+    "content/post/signal-forms-webmcp/index.md": {
+      "contentHash": "2f5932b819f19c16cd130904f8c6a0f4fcb8c1f8c055d69e940421ff6228c8e8",
+      "atUri": "at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n4xl5p34fa2q",
+      "lastPublished": "2026-12-18T18:00:08.582Z",
+      "slug": "signal-forms-webmcp"
     }
   },
   "publication": {

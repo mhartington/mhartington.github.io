@@ -1,8 +1,9 @@
 ---
-title: "Signal Forms and WebMCP"
-date: 2026-12-18T13:51:49.275Z
-thumbnail: ""
+title: Signal Forms and WebMCP
+date: '2026-12-18T13:51:49.275Z'
+thumbnail: ''
 draft: false
+atUri: at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n4xl5p34fa2q
 ---
 
 In the [last post](/post/angular-webmcp/) we turned an Angular app into a set of tools an AI agent can call with WebMCP. Writing those tools by hand works, but you end up writing a JSON Schema for every one of them, and that gets old fast.
