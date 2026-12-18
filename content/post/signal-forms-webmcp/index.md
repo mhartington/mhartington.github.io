@@ -1,8 +1,8 @@
 ---
-title: "Forms that AI agents can fill out: Signal Forms and WebMCP"
-date: 2026-12-17T13:51:49.275Z
+title: "Signal Forms and WebMCP"
+date: 2026-12-18T13:51:49.275Z
 thumbnail: ""
-draft: true
+draft: false
 ---
 
 In the [last post](/post/angular-webmcp/) we turned an Angular app into a set of tools an AI agent can call with WebMCP. Writing those tools by hand works, but you end up writing a JSON Schema for every one of them, and that gets old fast.
@@ -11,7 +11,7 @@ So let's look at the part of Angular's WebMCP support that I think is the most i
 
 The forms you already have become the agent's API.
 
-> **Heads up:** This is experimental, just like the WebMCP APIs from part one. Signal Forms themselves became stable in v22, but the WebMCP integration is still `provideExperimental...`.
+> This is experimental, just like the WebMCP APIs from part one. Signal Forms themselves became stable in v22, but the WebMCP integration is still `provideExperimental`.
 
 ## Why forms?
 
@@ -25,7 +25,7 @@ Forms are where agents struggle the most today. Think about what an agent has to
 
 All of those steps can fail. But all the information the agent needs is already in your code: the shape of the data, which fields are required, what counts as valid, and what to do on submit. Signal Forms keep all of that in one place, which makes it easy for Angular to hand it to an agent.
 
-## Turning it on
+## Enabling WebMCP
 
 There are two steps. First, enable the feature at the root.
 
@@ -223,4 +223,4 @@ Tool names have to be unique, and a form registers its tool when the component i
 
 ![Signal Forms with WebMCP](./imgs/demo.gif)
 
-This does feel like one of those low effort/big wins that any app can have. No additional schema or tool function. Just a form, decent validation messages, and a small bit of config. Your agent can not use your form reliably without making the experience worse or humans.
+This feels like one of those low effort/big wins that any app can have. No additional schema or tool function. Just a form, decent validation messages, and a small bit of config. Your agent can not use your form reliably without making the experience worse or humans.
