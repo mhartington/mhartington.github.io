@@ -1,5 +1,6 @@
 <link rel="stylesheet" href="/css/highlight.css">
-<link rel="stylesheet" href="/css/override.css">
+{{ $overrideVersion := os.ReadFile "static/css/override.css" | crypto.SHA256 | printf "%.12s" }}
+<link rel="stylesheet" href="/css/override.css?v={{ $overrideVersion }}">
 <link rel="stylesheet" href="/css/syntax.css">
 
 {{ with .Site.Params.standardSitePublication }}

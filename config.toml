@@ -37,4 +37,4 @@ allowContent = '.*'
   [markup.highlight]
     pygmentsUseClasses=false
     noClasses = false
-    
+

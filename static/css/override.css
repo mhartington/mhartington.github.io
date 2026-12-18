@@ -112,6 +112,7 @@ p {
 
 .p-article__body img.js-lightbox-trigger {
   cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .p-article__body img.is-previewed {
@@ -130,8 +131,17 @@ html.has-image-lightbox {
   padding-inline-end: var(--lightbox-gutter, 0);
 }
 
-dialog.p-image-lightbox {
+dialog.p-image-lightbox,
+button.p-image-lightbox__close {
+  -webkit-appearance: none;
+  appearance: none;
   box-sizing: border-box;
+  margin: 0;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+dialog.p-image-lightbox {
   position: fixed;
   top: 0;
   left: 0;
@@ -143,12 +153,12 @@ dialog.p-image-lightbox {
   height: 100dvh;
   max-width: none;
   max-height: none;
-  margin: 0;
   padding: 1.5rem;
   overflow: hidden;
   overscroll-behavior: contain;
   touch-action: pinch-zoom;
   border: none;
+  border-radius: 0;
   background-color: transparent;
 }
 
@@ -198,6 +208,7 @@ dialog.p-image-lightbox.is-scroll-close::backdrop {
 
 .p-image-lightbox__close {
   position: absolute;
+  z-index: 1;
   top: max(1rem, env(safe-area-inset-top, 0px));
   right: max(1rem, env(safe-area-inset-right, 0px));
   display: grid;
@@ -221,9 +232,38 @@ dialog.p-image-lightbox.is-scroll-close::backdrop {
   opacity: 1;
 }
 
-.p-image-lightbox__close:hover {
+.p-image-lightbox__close:active {
   background: #fff;
   color: #1b2b34;
+}
+
+@media (hover: hover) {
+  .p-image-lightbox__close:hover {
+    background: #fff;
+    color: #1b2b34;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  dialog.p-image-lightbox {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .p-image-lightbox__image {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .p-image-lightbox__close {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    width: 44px;
+    height: 44px;
+    font-size: 26px;
+  }
 }
 
 .p-image-lightbox__close:focus-visible {
