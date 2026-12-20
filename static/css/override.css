@@ -273,3 +273,7 @@ html[data-input="pointer"] .p-image-lightbox__close:focus {
     transition: none;
   }
 }
+
+code {
+  font-size: unset;
+}
