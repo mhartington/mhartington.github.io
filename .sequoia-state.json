@@ -143,6 +143,12 @@
       "atUri": "at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n4xl5p34fa2q",
       "lastPublished": "2026-12-18T18:00:08.582Z",
       "slug": "signal-forms-webmcp"
+    },
+    "content/post/angular-ai-debugging-tools/index.md": {
+      "contentHash": "21327cba80020817895e173127a0a170ea66954c482e5091b1c3ee322ddd59df",
+      "atUri": "at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n52u7dpata2k",
+      "lastPublished": "2026-12-20T01:20:06.654Z",
+      "slug": "angular-ai-debugging-tools"
     }
   },
   "publication": {

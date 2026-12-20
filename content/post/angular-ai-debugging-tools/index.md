@@ -1,8 +1,9 @@
 ---
-title: "Angular debugging tools for your AI agent"
-date: 2026-12-19
-thumbnail: ""
+title: Angular debugging tools for your AI agent
+date: '2026-12-19'
+thumbnail: ''
 draft: false
+atUri: at://did:plc:7kwylbxx56yro6aqz3oh5d2s/site.standard.document/3n52u7dpata2k
 ---
 
 In the last two posts, we gave AI agents tools for using an Angular app. First we registered our own tools with [WebMCP](/post/angular-webmcp/), then we let [Signal Forms register themselves](/post/signal-forms-webmcp/). Both of those were about the people using the app. This one is about us, the people building it.
